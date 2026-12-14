@@ -137,7 +137,7 @@ def read_uploaded_dataset(uploaded_file):
 # UI HEADER & FILE UPLOADER
 # ==========================================
 st.title("EduSummary: Student Summary Statistics Generator")
-st.markdown("Upload your ERP export file (**`.xlsx`, `.xls`, or `.csv`**—with or without headers) to automatically generate summary reports.")
+st.markdown("Upload your ERP export file (**`.xlsx`, `.xls`, or `.csv`**) to automatically generate summary reports.")
 
 uploaded_file = st.file_uploader("Upload ERP Dataset File", type=["xlsx", "xls", "csv"])
 
