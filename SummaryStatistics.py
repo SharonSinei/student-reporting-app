@@ -142,22 +142,37 @@ st.markdown("Upload your ERP export file (**`.xlsx`, `.xls`, or `.csv`**) to aut
 uploaded_file = st.file_uploader("Upload ERP Dataset File", type=["xlsx", "xls", "csv"])
 
 if uploaded_file is not None:
+    progress_bar = st.progress(0, text="Starting file processing...")
     try:
+        progress_bar.progress(15, text="Reading uploaded ERP file...")
         df = read_uploaded_dataset(uploaded_file)
 
         # Standardize column names
+        progress_bar.progress(40, text="Standardizing column headers...")
         df.columns = [str(c).strip() for c in df.columns]
         
         if 'Sex' in df.columns and 'Gender' not in df.columns:
             df.rename(columns={'Sex': 'Gender'}, inplace=True)
         
         if 'Gender' not in df.columns or ('Course' not in df.columns and 'Department' not in df.columns):
+            progress_bar.empty()
             st.error("⚠️ The uploaded file structure could not be automatically mapped. Please ensure it matches your standard ERP export format.")
             st.stop()
 
         # Preprocessing
+        progress_bar.progress(55, text="Classifying courses into academic levels...")
         df['Gender'] = df['Gender'].astype(str).str.strip().str.title()
-        df['Education_Level'] = df.apply(classify_education_level, axis=1)
+
+        total_rows = len(df)
+        chunk_size = max(1, total_rows // 10)
+        education_levels = []
+        for start in range(0, total_rows, chunk_size):
+            end = min(start + chunk_size, total_rows)
+            education_levels.extend(df.iloc[start:end].apply(classify_education_level, axis=1).tolist())
+            pct = 55 + int((end / max(1, total_rows)) * 25)
+            progress_bar.progress(min(pct, 80), text=f"Classifying courses... ({end:,} / {total_rows:,} rows)")
+
+        df['Education_Level'] = education_levels
         
         unclassified_count = (df['Education_Level'] == 'Other / Unclassified').sum()
         if unclassified_count > 0:
@@ -166,6 +181,7 @@ if uploaded_file is not None:
         # ==========================================
         # GENERATE SUMMARY TABLE
         # ==========================================
+        progress_bar.progress(85, text="Generating summary table...")
         summary_table = pd.pivot_table(
             df,
             index='Education_Level',
@@ -183,7 +199,12 @@ if uploaded_file is not None:
         summary_table.loc['Total'] = summary_table.sum()
         
         total_students_count = len(df)
-        
+
+        progress_bar.progress(95, text="Preparing download files...")
+        excel_data = convert_df_to_excel(summary_table, total_students_count)
+        csv_data = summary_table.to_csv().encode('utf-8')
+
+        progress_bar.progress(100, text="Processing complete!")
         st.success("✅ ERP dataset successfully processed and headers automatically mapped!")
         
         # ==========================================
@@ -199,7 +220,6 @@ if uploaded_file is not None:
         # ==========================================
         col_dl1, col_dl2 = st.columns(2)
         
-        excel_data = convert_df_to_excel(summary_table, total_students_count)
         col_dl1.download_button(
             label="📥 Download Summary as Excel (.xlsx)",
             data=excel_data,
@@ -207,7 +227,6 @@ if uploaded_file is not None:
             mime="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
         )
         
-        csv_data = summary_table.to_csv().encode('utf-8')
         col_dl2.download_button(
             label="📄 Download Summary as CSV (.csv)",
             data=csv_data,
@@ -216,6 +235,7 @@ if uploaded_file is not None:
         )
 
     except Exception as e:
+        progress_bar.empty()
         st.error(f"⚠️ Error processing file: {e}")
 else:
     st.info("Please upload your ERP export file above to get started.")
