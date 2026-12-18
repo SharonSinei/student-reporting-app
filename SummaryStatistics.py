@@ -29,7 +29,7 @@ def classify_education_level(row):
     dept = str(row.get('Department', ''))
     
     # Rule 1: Bachelor's Degree
-    if any(k in course for k in ["Bachelor", "B.Sc.", "B.A.", "B.Ed.", "Undergraduate", "BSc.", "Bachelor", "BSc", "BACHELOR", "Bachelors", "BSc"]) or \
+    if any(k in course for k in ["Bachelor", "B.Sc.", "B.A.", "B.Ed.", "Undergraduate", "BSc.", "BSc", "BACHELOR", "Bachelors"]) or \
        any(k in dept for k in ["Bachelor"]):
         return "Bachelor's Degree"
         
@@ -44,7 +44,7 @@ def classify_education_level(row):
         return "Certificate"
         
     # Rule 4: Master's Degree
-    elif any(k in course for k in ["Master", "M.Sc.", "M.A.", "MBA", "M.Phil", "Postgraduate Diploma", "MSc.", "MSc", "Masters","MASTER"]) or \
+    elif any(k in course for k in ["Master", "M.Sc.", "M.A.", "MBA", "M.Phil", "Postgraduate Diploma", "MSc.", "MSc", "Masters", "MASTER"]) or \
          any(k in dept for k in ["Master"]):
         return "Master's Degree"
         
@@ -234,12 +234,7 @@ if uploaded_file is not None:
             mime="text/csv"
         )
 
-    except Exception as e:
-        progress_bar.empty()
-        st.error(f"⚠️ Error processing file: {e}")
-else:
-    st.info("Please upload your ERP export file above to get started.")
-    # ==========================================
+        # ==========================================
         # VISUALIZATIONS
         # ==========================================
         st.markdown("---")
@@ -260,13 +255,4 @@ else:
         with col2:
             st.markdown("##### Total Students by Course Level")
             fig, ax = plt.subplots(figsize=(6, 4))
-            summary_table.drop('Total', errors='ignore').sum(axis=1).plot(kind='barh', ax=ax, color='#2b5c8f')
-            ax.set_xlabel("Total Count")
-            ax.set_ylabel("Course Level")
-            plt.tight_layout()
-            st.pyplot(fig)
-
-    except Exception as e:
-        st.error(f"⚠️ Error processing file: {e}")
-else:
-    st.info("👆 Please upload your ERP export file above to get started.")
+            summary_
