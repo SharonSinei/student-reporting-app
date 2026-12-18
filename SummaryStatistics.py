@@ -239,3 +239,34 @@ if uploaded_file is not None:
         st.error(f"⚠️ Error processing file: {e}")
 else:
     st.info("Please upload your ERP export file above to get started.")
+    # ==========================================
+        # VISUALIZATIONS
+        # ==========================================
+        st.markdown("---")
+        st.subheader("📊 Visual Breakdown")
+        
+        col1, col2 = st.columns(2)
+        
+        with col1:
+            st.markdown("##### Gender Breakdown per Course Level")
+            fig, ax = plt.subplots(figsize=(6, 4))
+            summary_table.drop('Total', errors='ignore')[['Female', 'Male']].plot(kind='bar', ax=ax, color=['#e056fd', '#0984e3'])
+            ax.set_xlabel("Course Level")
+            ax.set_ylabel("Number of Students")
+            plt.xticks(rotation=45, ha='right')
+            plt.tight_layout()
+            st.pyplot(fig)
+            
+        with col2:
+            st.markdown("##### Total Students by Course Level")
+            fig, ax = plt.subplots(figsize=(6, 4))
+            summary_table.drop('Total', errors='ignore').sum(axis=1).plot(kind='barh', ax=ax, color='#2b5c8f')
+            ax.set_xlabel("Total Count")
+            ax.set_ylabel("Course Level")
+            plt.tight_layout()
+            st.pyplot(fig)
+
+    except Exception as e:
+        st.error(f"⚠️ Error processing file: {e}")
+else:
+    st.info("👆 Please upload your ERP export file above to get started.")
